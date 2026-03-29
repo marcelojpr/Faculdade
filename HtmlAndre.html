@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>T.I. Treinamentos – Fale Conosco</title>
+
+  <style>
+    :root{
+      /* Paleta PRETA + AMARELA */
+      --bg: #0a0a0a;
+      --panel: #121212;
+      --panel2: #161616;
+      --text: #f5f5f5;
+      --muted: rgba(245,245,245,.72);
+      --yellow: #facc15;      /* amarelo principal */
+      --yellow2: #fde047;     /* amarelo claro */
+      --black: #000;
+      --stroke: rgba(250,204,21,.25);
+      --stroke2: rgba(255,255,255,.08);
+
+      --radius: 18px;
+      --radius-sm: 12px;
+      --shadow: 0 16px 45px rgba(0,0,0,.55);
+
+      /* “Rings” (foco e feedback) em amarelo */
+      --ring: 0 0 0 4px rgba(250,204,21,.22);
+      --ring-ok: 0 0 0 4px rgba(250,204,21,.28);
+      --ring-bad: 0 0 0 4px rgba(250,204,21,.20);
+
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+
+    * { box-sizing: border-box; }
+    body{
+      margin: 0;
+      font-family: var(--font);
+      color: var(--text);
+      background:
+        radial-gradient(900px 550px at 20% 10%, rgba(250,204,21,.18), transparent 60%),
+        radial-gradient(900px 550px at 90% 30%, rgba(250,204,21,.10), transparent 55%),
+        linear-gradient(180deg, #070707, var(--bg));
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header, footer{
+      background: rgba(0,0,0,.65);
+      border-bottom: 1px solid rgba(250,204,21,.18);
+      backdrop-filter: blur(8px);
+    }
+    footer{
+      border-top: 1px solid rgba(250,204,21,.18);
+      border-bottom: none;
+      margin-top: auto;
+    }
+
+    .wrap{
+      width: min(1000px, 92vw);
+      margin: 0 auto;
+      padding: 18px 0;
+    }
+
+    .topbar{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand{
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 260px;
+    }
+
+    /* Logo “temático” preto/amarelo */
+    .logo{
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--yellow), #c084fc00);
+      border: 1px solid rgba(250,204,21,.45);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    .logo::before{
+      content:"";
+      position:absolute;
+      inset: -25%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.28), transparent 50%);
+      transform: rotate(18deg);
+    }
+    .logo::after{
+      content:"⚡";
+      position:absolute;
+      inset:0;
+      display:grid;
+      place-items:center;
+      color: #0a0a0a;
+      font-weight: 900;
+      font-size: 1.25rem;
+      text-shadow: none;
+    }
+
+    h1{
+      margin: 0;
+      font-size: 1.05rem;
+      letter-spacing: .2px;
+    }
+    .subtitle{
+      margin: 2px 0 0;
+      font-size: .92rem;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    .badgeHours{
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 999px;
+      background: rgba(250,204,21,.10);
+      border: 1px solid rgba(250,204,21,.25);
+      color: rgba(250,204,21,.95);
+      font-weight: 700;
+      font-size: .92rem;
+      white-space: nowrap;
+    }
+
+    main{ padding: 28px 0 44px; }
+
+    .grid{
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 18px;
+      align-items: start;
+      margin-top: 16px;
+    }
+    @media (max-width: 860px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(18,18,18,.92), rgba(12,12,12,.92));
+      border: 1px solid rgba(250,204,21,.18);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .cardHead{
+      padding: 18px 18px 10px;
+      border-bottom: 1px solid rgba(250,204,21,.12);
+      background: rgba(0,0,0,.25);
+    }
+    .cardHead h2{
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: .2px;
+    }
+    .cardHead p{
+      margin: 8px 0 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* Toast de sucesso */
+    .toast{
+      margin: 14px 18px 0;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(250,204,21,.35);
+      background: rgba(250,204,21,.10);
+      color: rgba(250,204,21,.95);
+      display: none;
+    }
+    .toast.show{ display:block; }
+    .toast strong{ color: rgba(250,204,21,1); }
+
+    form{
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 700px){
+      form{ grid-template-columns: 1fr; }
+    }
+
+    .field{ position: relative; }
+    .span2{ grid-column: 1 / -1; }
+
+    label{
+      display: inline-block;
+      font-size: .92rem;
+      margin: 0 0 6px;
+      color: rgba(245,245,245,.92);
+    }
+    .req::after{
+      content:" *";
+      color: var(--yellow);
+      font-weight: 900;
+    }
+
+    input, select, textarea{
+      width: 100%;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(250,204,21,.18);
+      background: rgba(0,0,0,.35);
+      color: var(--text);
+      padding: 12px 44px 12px 12px;
+      outline: none;
+      transition: box-shadow .18s ease, border-color .18s ease, background .18s ease, transform .08s ease;
+      font-size: .98rem;
+    }
+    textarea{ min-height: 120px; resize: vertical; padding-right: 12px; }
+
+    input::placeholder, textarea::placeholder{
+      color: rgba(245,245,245,.40);
+    }
+
+    input:focus, select:focus, textarea:focus{
+      border-color: rgba(250,204,21,.55);
+      box-shadow: var(--ring);
+      background: rgba(0,0,0,.45);
+    }
+
+    /* Estados do campo (apenas preto/amarelo) */
+    .field.valid input, .field.valid select, .field.valid textarea{
+      border-color: rgba(250,204,21,.85);
+      box-shadow: var(--ring-ok);
+    }
+    .field.invalid input, .field.invalid select, .field.invalid textarea{
+      border-color: rgba(250,204,21,.85);
+      box-shadow: var(--ring-bad);
+      background: rgba(250,204,21,.06);
+    }
+
+    /* Ícones temáticos: amarelo sobre preto */
+    .statusIcon{
+      position: absolute;
+      right: 12px;
+      top: 36px;
+      font-size: 1.1rem;
+      opacity: 0;
+      transform: translateY(-2px);
+      transition: opacity .18s ease, transform .18s ease;
+      user-select: none;
+      pointer-events: none;
+      color: var(--yellow);
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,.55));
+    }
+    .field.valid .statusIcon,
+    .field.invalid .statusIcon{
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .help{
+      margin: 6px 0 0;
+      font-size: .86rem;
+      color: rgba(245,245,245,.65);
+      line-height: 1.35;
+      min-height: 1.2em;
+    }
+    .field.valid .help{
+      color: rgba(250,204,21,.90);
+    }
+    .field.invalid .help{
+      color: rgba(250,204,21,.95);
+    }
+
+    /* Termos */
+    .terms{
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(250,204,21,.18);
+      background: rgba(0,0,0,.25);
+    }
+    .terms input[type="checkbox"]{
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--yellow);
+    }
+    .terms p{
+      margin: 0;
+      color: var(--muted);
+      font-size: .92rem;
+      line-height: 1.45;
+    }
+    .terms.invalid{
+      border-color: rgba(250,204,21,.85);
+      box-shadow: var(--ring-bad);
+      background: rgba(250,204,21,.08);
+    }
+    .terms.valid{
+      border-color: rgba(250,204,21,.85);
+      box-shadow: var(--ring-ok);
+    }
+
+    .actions{
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 2px;
+    }
+
+    button{
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 1rem;
+      font-weight: 900;
+      color: #0a0a0a;
+      background: linear-gradient(135deg, var(--yellow), var(--yellow2));
+      cursor: pointer;
+      box-shadow: 0 12px 30px rgba(0,0,0,.35);
+      transition: transform .12s ease, filter .12s ease, opacity .12s ease;
+    }
+    button:hover{ filter: brightness(1.03); transform: translateY(-1px); }
+    button:active{ transform: translateY(0); }
+    button:disabled{
+      cursor: not-allowed;
+      opacity: .55;
+      filter: grayscale(.25);
+      transform: none;
+    }
+
+    .note{
+      color: rgba(245,245,245,.65);
+      font-size: .9rem;
+      line-height: 1.35;
+    }
+
+    /* Lateral */
+    aside{ padding: 18px; }
+    aside h3{
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+      letter-spacing: .2px;
+      color: rgba(250,204,21,.95);
+    }
+    aside ul{
+      margin: 10px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .miniCard{
+      margin-top: 12px;
+      padding: 12px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(250,204,21,.18);
+      background: rgba(0,0,0,.22);
+      color: rgba(245,245,245,.80);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .miniCard .ico{
+      font-size: 1.2rem;
+      color: var(--yellow);
+    }
+
+    footer .wrap{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 16px 0;
+    }
+    .foot{
+      color: rgba(245,245,245,.60);
+      font-size: .9rem;
+    }
+
+    a{ color: rgba(250,204,21,.95); text-decoration: none; font-weight: 800; }
+    a:hover{ text-decoration: underline; }
+    a:focus{ outline: none; box-shadow: var(--ring); border-radius: 10px; }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="wrap topbar" role="banner">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>T.I. Treinamentos – Fale Conosco</h1>
+          <p class="subtitle">Envie sua mensagem. Validação em tempo real e experiência amigável.</p>
+        </div>
+      </div>
+
+      <div class="badgeHours" aria-label="horário de atendimento">
+        🕒 Seg–Sex • 09:00–18:00
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <div class="grid">
+        <section class="card" aria-labelledby="titulo-form">
+          <div class="cardHead">
+            <h2 id="titulo-form">Formulário de Contato</h2>
+            <p>
+              Campos obrigatórios são validados <strong>enquanto você digita</strong>.
+              Ícones e destaque em <strong>preto/amarelo</strong> indicam o status.
+            </p>
+          </div>
+
+          <div id="toast" class="toast" role="status" aria-live="polite">
+            <strong>✅ Dados enviados com sucesso!</strong> Em breve entraremos em contato.
+          </div>
+
+          <form id="contactForm" novalidate>
+            <!-- Nome -->
+            <div class="field" data-field="nome">
+              <label class="req" for="nome">Nome</label>
+              <input id="nome" name="nome" type="text" placeholder="Ex.: João da Silva" autocomplete="name" />
+              <span class="statusIcon" aria-hidden="true">✅</span>
+              <div class="help" id="help-nome">Obrigatório • mínimo 3 caracteres.</div>
+            </div>
+
+            <!-- E-mail -->
+            <div class="field" data-field="email">
+              <label class="req" for="email">E-mail</label>
+              <input id="email" name="email" type="email" placeholder="exemplo@dominio.com" autocomplete="email" />
+              <span class="statusIcon" aria-hidden="true">✅</span>
+              <div class="help" id="help-email">Obrigatório • formato válido.</div>
+            </div>
+
+            <!-- Telefone -->
+            <div class="field" data-field="telefone">
+              <label for="telefone">Telefone</label>
+              <input id="telefone" name="telefone" type="tel" placeholder="(21) 99999-9999" inputmode="numeric" autocomplete="tel" />
+              <span class="statusIcon" aria-hidden="true">📞</span>
+              <div class="help" id="help-telefone">Opcional • máscara automática (DDD + número).</div>
+            </div>
+
+            <!-- Assunto -->
+            <div class="field" data-field="assunto">
+              <label for="assunto">Assunto</label>
+              <select id="assunto" name="assunto">
+                <option value="">Selecione…</option>
+                <option value="Suporte">Suporte</option>
+                <option value="Vendas">Vendas</option>
+                <option value="Reclamacao">Reclamação</option>
+                <option value="Outros">Outros</option>
+              </select>
+              <span class="statusIcon" aria-hidden="true">🗂️</span>
+              <div class="help" id="help-assunto">Opcional • ajuda a direcionar sua solicitação.</div>
+            </div>
+
+            <!-- Mensagem -->
+            <div class="field span2" data-field="mensagem">
+              <label class="req" for="mensagem">Mensagem</label>
+              <textarea id="mensagem" name="mensagem" placeholder="Escreva sua mensagem (mínimo 10 caracteres)…"></textarea>
+              <span class="statusIcon" aria-hidden="true" style="top:36px; right:12px; position:absolute;">💬</span>
+              <div class="help" id="help-mensagem">Obrigatório • mínimo 10 caracteres.</div>
+            </div>
+
+            <!-- Termos -->
+            <div class="span2">
+              <div id="termsBox" class="terms" aria-describedby="help-termos">
+                <input id="termos" name="termos" type="checkbox" />
+                <div>
+                  <p><strong>Obrigatório:</strong> aceito os termos de privacidade e autorizo o uso dos meus dados para retorno do contato.</p>
+                  <p class="help" id="help-termos" style="margin-top:6px;">Marque a caixa para habilitar o envio.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Ações -->
+            <div class="actions">
+              <button id="btnEnviar" type="submit" disabled>Enviar mensagem</button>
+              <div class="note">Campos com <strong style="color:var(--yellow)">*</strong> são obrigatórios.</div>
+            </div>
+          </form>
+        </section>
+
+        <aside class="card" aria-label="informações e dicas">
+          <div class="cardHead">
+            <h2 style="margin:0; font-size:1.15rem; color: rgba(250,204,21,.95);">Dicas rápidas</h2>
+            <p style="margin:8px 0 0; color: var(--muted);">
+              Melhore seu atendimento com informações claras e completas.
+            </p>
+          </div>
+
+          <div style="padding:18px;">
+            <ul>
+              <li>Informe um e-mail válido para retorno.</li>
+              <li>Se possível, descreva o cenário e o que você tentou fazer.</li>
+              <li>Escolha o assunto para direcionar ao time correto.</li>
+            </ul>
+
+            <div class="miniCard">
+              <span class="ico">🛡️</span>
+              <div><strong>Privacidade:</strong> exemplo didático (não envia para servidor).</div>
+            </div>
+
+            <div class="miniCard">
+              <span class="ico">⚙️</span>
+              <div><strong>Validação:</strong> acontece em tempo real, com ícones temáticos.</div>
+            </div>
+
+            <div class="miniCard">
+              <span class="ico">📌</span>
+              <div><strong>Telefone:</strong> máscara automática BR (10 ou 11 dígitos).</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <div class="foot">© <span id="year"></span> T.I. Treinamentos. Todos os direitos reservados.</div>
+      <div class="foot">Contato: <a href="#" aria-label="e-mail de contato (exemplo)">contato@tireinamentos.com</a></div>
+    </div>
+  </footer>
+
+  <script>
+    (function(){
+      const form = document.getElementById('contactForm');
+      const toast = document.getElementById('toast');
+      const btnEnviar = document.getElementById('btnEnviar');
+      document.getElementById('year').textContent = new Date().getFullYear();
+
+      const elNome = document.getElementById('nome');
+      const elEmail = document.getElementById('email');
+      const elTelefone = document.getElementById('telefone');
+      const elAssunto = document.getElementById('assunto');
+      const elMensagem = document.getElementById('mensagem');
+      const elTermos = document.getElementById('termos');
+      const termsBox = document.getElementById('termsBox');
+
+      const onlyDigits = (s) => (s || '').replace(/\D/g, '');
+
+      function setFieldState(fieldKey, state, message, icon){
+        const wrapper = form.querySelector(`.field[data-field="${fieldKey}"]`);
+        if(!wrapper) return;
+
+        wrapper.classList.remove('valid','invalid');
+        if(state === 'valid') wrapper.classList.add('valid');
+        if(state === 'invalid') wrapper.classList.add('invalid');
+
+        const help = wrapper.querySelector('.help');
+        if(help && typeof message === 'string') help.textContent = message;
+
+        const status = wrapper.querySelector('.statusIcon');
+        if(status){
+          if(state === 'valid'){
+            status.textContent = icon || '✅';
+          } else if(state === 'invalid'){
+            status.textContent = icon || '⚠️';
+          }
+          // mantém visível quando valid/invalid; some em neutro (tratado caso a caso)
+        }
+      }
+
+      function validateNome(){
+        const v = elNome.value.trim();
+        if(v.length === 0){
+          setFieldState('nome','invalid','⚠️ Nome é obrigatório.','⚠️');
+          return false;
+        }
+        if(v.length < 3){
+          setFieldState('nome','invalid','⚠️ Mínimo de 3 caracteres.','⚠️');
+          return false;
+        }
+        setFieldState('nome','valid','✅ Nome ok!','✅');
+        return true;
+      }
+
+      function validateEmail(){
+        const v = elEmail.value.trim();
+        if(v.length === 0){
+          setFieldState('email','invalid','⚠️ E-mail é obrigatório.','⚠️');
+          return false;
+        }
+        const ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(v);
+        if(!ok){
+          setFieldState('email','invalid','⚠️ Informe um e-mail válido (ex.: nome@dominio.com).','⚠️');
+          return false;
+        }
+        setFieldState('email','valid','✅ E-mail válido!','✅');
+        return true;
+      }
+
+      // Máscara BR: (99) 9999-9999 ou (99) 99999-9999
+      function maskTelefone(raw){
+        const d = onlyDigits(raw).slice(0, 11);
+        if(d.length === 0) return '';
+        if(d.length < 3) return `(${d}`;
+        const ddd = d.slice(0,2);
+        const rest = d.slice(2);
+
+        if(rest.length <= 4) return `(${ddd}) ${rest}`;
+        if(rest.length <= 8) return `(${ddd}) ${rest.slice(0,4)}-${rest.slice(4)}`;
+        return `(${ddd}) ${rest.slice(0,5)}-${rest.slice(5)}`;
+      }
+
+      function validateTelefone(){
+        const wrapper = form.querySelector(`.field[data-field="telefone"]`);
+        const icon = wrapper.querySelector('.statusIcon');
+        const digits = onlyDigits(elTelefone.value.trim());
+
+        // Não obrigatório: se vazio, neutro
+        if(digits.length === 0){
+          wrapper.classList.remove('valid','invalid');
+          wrapper.querySelector('.help').textContent = 'Opcional • máscara automática (DDD + número).';
+          icon.style.opacity = 0;
+          return true;
+        }
+
+        // Se preenchido, valida 10 ou 11 dígitos
+        icon.style.opacity = 1;
+        if(!(digits.length === 10 || digits.length === 11)){
+          setFieldState('telefone','invalid','⚠️ Telefone incompleto (use 10 ou 11 dígitos com DDD).','⚠️');
+          return false;
+        }
+
+        setFieldState('telefone','valid','📞 Telefone válido!','📞');
+        return true;
+      }
+
+      function validateAssunto(){
+        const wrapper = form.querySelector(`.field[data-field="assunto"]`);
+        const icon = wrapper.querySelector('.statusIcon');
+        const v = elAssunto.value;
+
+        if(v){
+          wrapper.classList.remove('invalid');
+          wrapper.classList.add('valid');
+          wrapper.querySelector('.help').textContent = '🗂️ Assunto selecionado!';
+          icon.style.opacity = 1;
+          icon.textContent = '🗂️';
+        } else {
+          wrapper.classList.remove('valid','invalid');
+          wrapper.querySelector('.help').textContent = 'Opcional • ajuda a direcionar sua solicitação.';
+          icon.style.opacity = 0;
+        }
+        return true;
+      }
+
+      function validateMensagem(){
+        const v = elMensagem.value.trim();
+        if(v.length === 0){
+          setFieldState('mensagem','invalid','⚠️ Mensagem é obrigatória.','⚠️');
+          return false;
+        }
+        if(v.length < 10){
+          setFieldState('mensagem','invalid','⚠️ Mínimo de 10 caracteres.','⚠️');
+          return false;
+        }
+        setFieldState('mensagem','valid','💬 Mensagem ok!','💬');
+        return true;
+      }
+
+      function validateTermos(){
+        const ok = elTermos.checked;
+        termsBox.classList.remove('valid','invalid');
+        if(ok){
+          termsBox.classList.add('valid');
+          document.getElementById('help-termos').textContent = '✅ Termos aceitos.';
+          return true;
+        }
+        termsBox.classList.add('invalid');
+        document.getElementById('help-termos').textContent = '⚠️ Você precisa aceitar os termos de privacidade.';
+        return false;
+      }
+
+      function updateButtonState(){
+        const canSend = validateNome() && validateEmail() && validateMensagem() && validateTermos() && validateTelefone();
+        btnEnviar.disabled = !canSend;
+      }
+
+      /* Eventos em tempo real */
+      elNome.addEventListener('input', () => { validateNome(); updateButtonState(); });
+      elEmail.addEventListener('input', () => { validateEmail(); updateButtonState(); });
+      elMensagem.addEventListener('input', () => { validateMensagem(); updateButtonState(); });
+
+      elAssunto.addEventListener('change', () => { validateAssunto(); updateButtonState(); });
+
+      elTelefone.addEventListener('input', (e) => {
+        e.target.value = maskTelefone(e.target.value);
+        validateTelefone();
+        updateButtonState();
+      });
+
+      elTermos.addEventListener('change', () => { validateTermos(); updateButtonState(); });
+
+      /* Submit */
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        toast.classList.remove('show');
+
+        const ok =
+          validateNome() &
+          validateEmail() &
+          validateTelefone() &
+          validateAssunto() &
+          validateMensagem() &
+          validateTermos();
+
+        updateButtonState();
+
+        if(ok){
+          toast.classList.add('show');
+
+          // Simulação: “envio” e reset
+          form.reset();
+
+          // limpar visuais
+          form.querySelectorAll('.field').forEach(f => f.classList.remove('valid','invalid'));
+          termsBox.classList.remove('valid','invalid');
+          document.querySelectorAll('.statusIcon').forEach(i => i.style.opacity = 0);
+
+          // restaurar dicas
+          document.getElementById('help-nome').textContent = 'Obrigatório • mínimo 3 caracteres.';
+          document.getElementById('help-email').textContent = 'Obrigatório • formato válido.';
+          document.getElementById('help-telefone').textContent = 'Opcional • máscara automática (DDD + número).';
+          document.getElementById('help-assunto').textContent = 'Opcional • ajuda a direcionar sua solicitação.';
+          document.getElementById('help-mensagem').textContent = 'Obrigatório • mínimo 10 caracteres.';
+          document.getElementById('help-termos').textContent = 'Marque a caixa para habilitar o envio.';
+
+          btnEnviar.disabled = true;
+          toast.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          const firstInvalid = form.querySelector('.field.invalid input, .field.invalid select, .field.invalid textarea');
+          if(firstInvalid) firstInvalid.focus();
+          if(!elTermos.checked) termsBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+
+      /* Inicialização */
+      document.querySelectorAll('.statusIcon').forEach(i => i.style.opacity = 0);
+      validateAssunto();
+      updateButtonState();
+    })();
+  </script>
+</body>
+</html>
